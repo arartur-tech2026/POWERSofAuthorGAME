@@ -76,13 +76,16 @@
     }
 
     .splash-title {
-      font-size: clamp(1.5rem, 6vw, 2.5rem);
+      font-size: clamp(1.2rem, 8vw, 2.5rem);
       font-weight: 800;
       text-align: center;
       margin-bottom: 1rem;
       line-height: 1.2;
+      word-break: break-word;
       overflow-wrap: break-word;
       hyphens: auto;
+      max-width: 100%;
+      padding: 0 10px;
     }
 
     .splash-subtitle {
@@ -186,7 +189,7 @@
     /* Метки направлений (подсказки) */
     .zone-label {
       position: absolute;
-      font-size: 0.85rem;
+      font-size: 0.75rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 1px;
@@ -195,8 +198,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      text-align: center;
       gap: 4px;
       z-index: 1;
+      max-width: 65px;
+      line-height: 1.1;
     }
     
     .zone-label svg {
@@ -205,10 +211,10 @@
       fill: currentColor;
     }
 
-    .zone-up { top: 20px; left: 50%; transform: translateX(-50%); color: var(--color-pres); }
-    .zone-down { bottom: 20px; left: 50%; transform: translateX(-50%); color: var(--color-gov); }
-    .zone-left { left: 20px; top: 50%; transform: translateY(-50%); color: var(--color-duma); }
-    .zone-right { right: 20px; top: 50%; transform: translateY(-50%); color: var(--color-sf); }
+    .zone-up { top: 20px; left: 50%; transform: translateX(-50%); color: var(--color-pres); max-width: none; }
+    .zone-down { bottom: 20px; left: 50%; transform: translateX(-50%); color: var(--color-gov); max-width: none; }
+    .zone-left { left: 8px; top: 50%; transform: translateY(-50%); color: var(--color-duma); }
+    .zone-right { right: 8px; top: 50%; transform: translateY(-50%); color: var(--color-sf); }
 
     .card {
       position: absolute;
@@ -273,7 +279,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 1.5rem;
+      font-size: clamp(1.2rem, 5vw, 1.5rem);
       font-weight: 800;
       color: white;
       text-transform: uppercase;
@@ -283,6 +289,7 @@
       background: rgba(0,0,0,0.4);
       padding: 1rem;
       text-align: center;
+      word-break: break-word;
     }
 
     /* Вспомогательный скрытый контейнер для замера текста (фикс iOS) */
@@ -318,7 +325,9 @@
     @media (min-width: 768px) {
       .card { width: 340px; height: 460px; }
       #text-measurer { width: 292px; }
-      .zone-label { font-size: 1rem; }
+      .zone-label { font-size: 0.9rem; max-width: 100px; }
+      .zone-left { left: 20px; }
+      .zone-right { right: 20px; }
     }
   </style>
 </head>
@@ -358,7 +367,7 @@
       <div class="zone-label zone-up"><svg><use href="#icon-arrow-up"></use></svg>Президент</div>
       <div class="zone-label zone-down">Правительство<svg><use href="#icon-arrow-down"></use></svg></div>
       <div class="zone-label zone-left"><svg><use href="#icon-arrow-left"></use></svg>Гос. Дума</div>
-      <div class="zone-label zone-right"><svg><use href="#icon-arrow-right"></use></svg>Сов. Федерации</div>
+      <div class="zone-label zone-right"><svg><use href="#icon-arrow-right"></use></svg>Сов. Фед.</div>
       
       <div class="end-screen" id="end-screen">
         <h2>Отличная работа!</h2>
@@ -470,8 +479,8 @@
     const targets = {
       'pres': { label: 'Президент', color: 'var(--color-pres)' },
       'gov': { label: 'Правительство', color: 'var(--color-gov)' },
-      'duma': { label: 'Государственная Дума', color: 'var(--color-duma)' },
-      'sf': { label: 'Совет Федерации', color: 'var(--color-sf)' }
+      'duma': { label: 'Гос. Дума', color: 'var(--color-duma)' },
+      'sf': { label: 'Сов. Фед.', color: 'var(--color-sf)' }
     };
 
     // Старт
