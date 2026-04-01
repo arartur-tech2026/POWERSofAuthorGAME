@@ -475,6 +475,57 @@
     let isDragging = false;
     let startX, startY, currentX, currentY;
 
+    // --- Звуковое сопровождение (Web Audio API) ---
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSuccessSound() {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // нота До
+      osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1); // скольжение вверх
+      
+      gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+      
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.3);
+    }
+
+    function playErrorSound() {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.2); // скольжение вниз
+      
+      gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+      
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.2);
+    }
+
     // Названия для оверлея
     const targets = {
       'pres': { label: 'Президент', color: 'var(--color-pres)' },
@@ -485,6 +536,8 @@
 
     // Старт
     document.getElementById('btn-start').addEventListener('click', () => {
+      initAudio(); // инициализация звука по клику пользователя
+      
       try {
         const docEl = document.documentElement;
         let fs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
@@ -647,6 +700,7 @@
       const correctAnswer = activeCard.dataset.answer;
       
       if (choice === correctAnswer) {
+        playSuccessSound(); // звук успеха
         // ПРАВИЛЬНО
         activeCard.classList.add('success');
         activeCard.overlay.textContent = 'ВЕРНО';
@@ -665,6 +719,7 @@
         }, 300);
 
       } else {
+        playErrorSound(); // звук ошибки
         // ОШИБКА
         activeCard.classList.add('error');
         activeCard.overlay.textContent = 'ОШИБКА';
