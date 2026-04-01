@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ЕГЭ Обществознание – Тренажер полномочий</title>
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #10b981;
+      --error: #ef4444;
+      --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      
+      /* Цвета направлений */
+      --color-pres: #8b5cf6;
+      --color-gov: #10b981;
+      --color-duma: #3b82f6;
+      --color-sf: #f59e0b;
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --card-bg: #1e293b;
+      --border-color: #334155;
+      --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.7);
+    }
+
+    html, body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg-color);
+      color: var(--text-main);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      touch-action: none; /* Блокировка стандартных жестов браузера */
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* --- СТАРТОВЫЙ ЭКРАН --- */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, var(--bg-color) 0%, var(--border-color) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+      padding: 1.5rem;
+    }
+
+    .splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .splash-title {
+      font-size: clamp(1.5rem, 6vw, 2.5rem);
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+      overflow-wrap: break-word;
+      hyphens: auto;
+    }
+
+    .splash-subtitle {
+      font-size: clamp(0.9rem, 3vw, 1.1rem);
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 3rem;
+      max-width: 400px;
+      line-height: 1.5;
+    }
+
+    .start-btn {
+      background-color: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 99px;
+      font-size: clamp(1.1rem, 4vw, 1.25rem);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+      animation: pulse 2s infinite;
+      transition: transform 0.2s ease;
+    }
+
+    .start-btn:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.6); }
+      70% { box-shadow: 0 0 0 15px rgba(37, 99, 235, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+
+    /* --- ОСНОВНОЙ ИНТЕРФЕЙС --- */
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease;
+    }
+
+    .app-container.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      background: var(--bg-color);
+      z-index: 10;
+    }
+
+    .progress-info {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .theme-toggle {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .theme-toggle svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    /* Игровое поле и карточки */
+    .game-board {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Метки направлений (подсказки) */
+    .zone-label {
+      position: absolute;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      opacity: 0.5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 1;
+    }
+    
+    .zone-label svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .zone-up { top: 20px; left: 50%; transform: translateX(-50%); color: var(--color-pres); }
+    .zone-down { bottom: 20px; left: 50%; transform: translateX(-50%); color: var(--color-gov); }
+    .zone-left { left: 20px; top: 50%; transform: translateY(-50%); color: var(--color-duma); }
+    .zone-right { right: 20px; top: 50%; transform: translateY(-50%); color: var(--color-sf); }
+
+    .card {
+      position: absolute;
+      width: 280px;
+      height: 380px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      text-align: center;
+      cursor: grab;
+      z-index: 10;
+      transform-origin: 50% 100%;
+      /* Будет меняться через JS */
+    }
+
+    .card:active {
+      cursor: grabbing;
+    }
+
+    /* Состояния карточки при результате */
+    .card.error {
+      background-color: var(--error) !important;
+      color: white !important;
+      border-color: var(--error) !important;
+    }
+    
+    .card.success {
+      background-color: var(--success) !important;
+      color: white !important;
+      border-color: var(--success) !important;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0) rotate(0); }
+      20% { transform: translate(-10px, 0) rotate(-2deg); }
+      40% { transform: translate(10px, 0) rotate(2deg); }
+      60% { transform: translate(-10px, 0) rotate(-2deg); }
+      80% { transform: translate(10px, 0) rotate(2deg); }
+    }
+    
+    .shake-anim {
+      animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .card-text-content {
+      font-weight: 500;
+      line-height: 1.4;
+      pointer-events: none;
+      width: 100%;
+    }
+
+    /* Оверлей-подсказка при свайпе */
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: white;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      background: rgba(0,0,0,0.4);
+      padding: 1rem;
+      text-align: center;
+    }
+
+    /* Вспомогательный скрытый контейнер для замера текста (фикс iOS) */
+    #text-measurer {
+      position: absolute;
+      left: -9999px;
+      visibility: hidden;
+      width: 232px; /* 280px width - 48px padding */
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    /* Финальный экран */
+    .end-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+      opacity: 0;
+      visibility: hidden;
+      z-index: 5;
+    }
+    
+    .end-screen.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    @media (min-width: 768px) {
+      .card { width: 340px; height: 460px; }
+      #text-measurer { width: 292px; }
+      .zone-label { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SVG Библиотека -->
+  <svg style="display: none;">
+    <defs>
+      <symbol id="icon-sun" viewBox="0 0 24 24"><path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18.75a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-1.5a.75.75 0 01.75-.75zM6.166 17.834a.75.75 0 00-1.06 1.06l1.59 1.591a.75.75 0 101.06-1.061l-1.59-1.59zM4.5 12a.75.75 0 01-.75.75H1.5a.75.75 0 010-1.5h2.25a.75.75 0 01.75.75zM6.166 6.166a.75.75 0 001.06-1.06l-1.59-1.59a.75.75 0 00-1.061 1.06l1.59 1.59z"/></symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/></symbol>
+      <symbol id="icon-arrow-up" viewBox="0 0 24 24"><path d="M12 4l-8 8h6v8h4v-8h6z"/></symbol>
+      <symbol id="icon-arrow-down" viewBox="0 0 24 24"><path d="M12 20l8-8h-6v-8h-4v8h-6z"/></symbol>
+      <symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M4 12l8 8v-6h8v-4h-8v-6z"/></symbol>
+      <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M20 12l-8-8v6h-8v4h8v6z"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="text-measurer"></div>
+
+  <!-- Стартовый экран -->
+  <div id="splash" class="splash-screen">
+    <h1 class="splash-title">ПОЛНОМОЧИЯ ОРГАНОВ ВЛАСТИ</h1>
+    <p class="splash-subtitle">Свайпай карточку в сторону правильного органа власти. Ошибешься – карточка вернется в колоду.</p>
+    <button id="btn-start" class="start-btn">Начать тренировку</button>
+  </div>
+
+  <!-- Основное приложение -->
+  <div id="app" class="app-container">
+    <header>
+      <div class="progress-info" id="progress-text">Осталось: 0</div>
+      <button class="theme-toggle" id="btn-theme" aria-label="Сменить тему">
+        <svg id="theme-icon"><use href="#icon-moon"></use></svg>
+      </button>
+    </header>
+
+    <div class="game-board" id="board">
+      <div class="zone-label zone-up"><svg><use href="#icon-arrow-up"></use></svg>Президент</div>
+      <div class="zone-label zone-down">Правительство<svg><use href="#icon-arrow-down"></use></svg></div>
+      <div class="zone-label zone-left"><svg><use href="#icon-arrow-left"></use></svg>Гос. Дума</div>
+      <div class="zone-label zone-right"><svg><use href="#icon-arrow-right"></use></svg>Сов. Федерации</div>
+      
+      <div class="end-screen" id="end-screen">
+        <h2>Отличная работа!</h2>
+        <p>Вы выучили все полномочия.</p>
+        <button class="start-btn" onclick="location.reload()" style="margin-top: 1rem; animation:none;">Пройти еще раз</button>
+      </div>
+
+      <!-- Карточка будет генерироваться через JS -->
+    </div>
+  </div>
+
+  <script>
+    // Блокировка системного скролла (iOS/Safari fix)
+    document.addEventListener('touchmove', function(e) {
+      e.preventDefault();
+    }, { passive: false });
+
+    // База данных (отредактирована с учетом строчных букв после двоеточия и средних тире)
+    const rawData = [
+      // Правительство
+      { text: 'Разрабатывает и исполняет федеральный бюджет', answer: 'gov' },
+      { text: 'Обеспечивает проведение единой финансовой, кредитной и денежной политики', answer: 'gov' },
+      { text: 'Управляет федеральной собственностью', answer: 'gov' },
+      { text: 'Создает условия для развития предпринимательства и частной инициативы', answer: 'gov' },
+      { text: 'Обеспечивает законность, права и свободы граждан', answer: 'gov' },
+      { text: 'Принимает меры по улучшению условий жизнедеятельности населения', answer: 'gov' },
+      { text: 'Осуществляет социальное партнерство в трудовых отношениях', answer: 'gov' },
+      { text: 'Реализует меры по поддержке гражданского общества и волонтерской деятельности', answer: 'gov' },
+      { text: 'Принимает меры по обеспечению обороны и государственной безопасности', answer: 'gov' },
+      { text: 'Осуществляет охрану общественного порядка и борьбу с преступностью', answer: 'gov' },
+      { text: 'Принимает меры по охране окружающей среды и формированию ответственного отношения к животным', answer: 'gov' },
+      { text: 'Организует систему экологического образования', answer: 'gov' },
+      { text: 'Обеспечивает доступное и качественное здравоохранение', answer: 'gov' },
+      { text: 'Разрабатывает и реализует меры в области культуры и образования', answer: 'gov' },
+      { text: 'Издает постановления и распоряжения, обязательные к исполнению на всей территории Российской Федерации', answer: 'gov' },
+      { text: 'Осуществляет иные полномочия, возложенные на него Конституцией Российской Федерации, федеральными законами и указами Президента', answer: 'gov' },
+
+      // Государственная Дума
+      { text: 'Утверждает кандидатуру Председателя Правительства Российской Федерации, предложенную Президентом', answer: 'duma' },
+      { text: 'Утверждает кандидатуры заместителей Председателя Правительства и федеральных министров (за исключением министров, отвечающих за оборону, безопасность и ряд других сфер)', answer: 'duma' },
+      { text: 'Назначает на должность и освобождает от должности Председателя Центрального банка Российской Федерации', answer: 'duma' },
+      { text: 'Назначает заместителя Председателя Счетной палаты и половину состава аудиторов по представлению Президента', answer: 'duma' },
+      { text: 'Назначает и освобождает от должности Уполномоченного по правам человека', answer: 'duma' },
+      { text: 'Заслушивает ежегодные отчеты Правительства Российской Федерации о его деятельности', answer: 'duma' },
+      { text: 'Заслушивает ежегодные отчеты Центрального банка Российской Федерации', answer: 'duma' },
+      { text: 'Осуществляет парламентский контроль, включая право парламентского запроса', answer: 'duma' },
+      { text: 'Принимает федеральные законы', answer: 'duma' },
+      { text: 'Рассматривает и принимает законопроекты по вопросам федерального бюджета, налогов, таможенного и кредитного регулирования', answer: 'duma' },
+      { text: 'Решает вопрос о доверии или недоверии Правительству Российской Федерации', answer: 'duma' },
+      { text: 'Объявляет амнистию', answer: 'duma' },
+      { text: 'Выдвигает обвинения против Президента в целях отрешения его от должности либо лишения неприкосновенности, если он прекратил исполнение своих полномочий', answer: 'duma' },
+
+      // Совет Федерации
+      { text: 'Утверждает изменения границ между субъектами Российской Федерации', answer: 'sf' },
+      { text: 'Утверждает указ Президента о введении военного положения', answer: 'sf' },
+      { text: 'Утверждает указ Президента о введении чрезвычайного положения', answer: 'sf' },
+      { text: 'Решает вопрос о возможности использования Вооруженных Сил Российской Федерации за пределами страны', answer: 'sf' },
+      { text: 'Назначает выборы Президента Российской Федерации', answer: 'sf' },
+      { text: 'Принимает окончательное решение об отрешении Президента от должности и лишает его неприкосновенности (при прекращении полномочий)', answer: 'sf' },
+      { text: 'Назначает по представлению Президента Председателя Конституционного и Верховного судов, их заместителей и судей', answer: 'sf' },
+      { text: 'Проводит консультации по кандидатурам на должность Генерального прокурора и его заместителей', answer: 'sf' },
+      { text: 'Назначает Председателя Счетной палаты и половину состава аудиторов по представлению Президента', answer: 'sf' },
+      { text: 'Заслушивает ежегодные доклады Генерального прокурора Российской Федерации о состоянии законности и правопорядка', answer: 'sf' },
+      { text: 'Участвует в парламентском контроль за исполнением федерального бюджета через Счетную палату', answer: 'sf' },
+      { text: 'Имеет право законодательной инициативы и вносит законопроекты в Государственную Думу', answer: 'sf' },
+      { text: 'Рассматривает принятые Государственной Думой федеральные законы и одобряет их либо отклоняет, после чего Дума может рассмотреть законопроект повторно', answer: 'sf' },
+
+      // Президент
+      { text: 'Руководит внешней политикой', answer: 'pres' },
+      { text: 'Ведет переговоры и подписывает международные договоры', answer: 'pres' },
+      { text: 'Принимает верительные и отзывные грамоты иностранных дипломатов', answer: 'pres' },
+      { text: 'Является Верховным Главнокомандующим Вооруженными Силами Российской Федерации', answer: 'pres' },
+      { text: 'Вводит военное положение при угрозе агрессии', answer: 'pres' },
+      { text: 'Вводит чрезвычайное положение на территории Российской Федерации в случае угрозы', answer: 'pres' },
+      { text: 'Решает вопросы гражданства и политического убежища', answer: 'pres' },
+      { text: 'Награждает государственными наградами, присваивает почетные звания и осуществляет помилование', answer: 'pres' },
+      { text: 'Издает указы и распоряжения, обязательные для исполнения на всей территории Российской Федерации', answer: 'pres' },
+      { text: 'Назначает Председателя Правительства Российской Федерации с одобрения Государственной Думы', answer: 'pres' },
+      { text: 'Назначает заместителей Председателя Правительства и федеральных министров (с согласованием)', answer: 'pres' },
+      { text: 'Назначает руководителей федеральных органов по вопросам обороны и безопасности (после консультаций с Советом Федерации)', answer: 'pres' },
+      { text: 'Формирует администрацию Президента', answer: 'pres' },
+      { text: 'Представляет кандидатуры судей Конституционного и Верховного судов в Совет Федерации', answer: 'pres' },
+      { text: 'Назначает судей федеральных судов', answer: 'pres' },
+      { text: 'Назначает Генерального прокурора и его заместителей', answer: 'pres' },
+      { text: 'Представляет в Государственную Думу кандидатуру Председателя Центрального банка Российской Федерации', answer: 'pres' },
+      { text: 'Назначает высшее командование Вооруженных Сил', answer: 'pres' },
+      { text: 'Назначает полномочных представителей Президента', answer: 'pres' },
+      { text: 'Определяет структуру федеральных органов исполнительной власти по предложению Председателя Правительства', answer: 'pres' },
+      { text: 'Вносит законопроекты в Государственную Думу и накладывает вето на принятые законы', answer: 'pres' },
+      { text: 'Назначает выборы в Государственную Думу и может ее распустить в установленных законом случаях', answer: 'pres' },
+      { text: 'Осуществляет иные полномочия, возложенные на него Конституцией и федеральными законами', answer: 'pres' }
+    ];
+
+    let deck = [...rawData].sort(() => Math.random() - 0.5); // Перемешиваем
+    
+    // Элементы
+    const splash = document.getElementById('splash');
+    const app = document.getElementById('app');
+    const board = document.getElementById('board');
+    const progressText = document.getElementById('progress-text');
+    const endScreen = document.getElementById('end-screen');
+    const measurer = document.getElementById('text-measurer');
+    
+    let activeCard = null;
+    let isDragging = false;
+    let startX, startY, currentX, currentY;
+
+    // Названия для оверлея
+    const targets = {
+      'pres': { label: 'Президент', color: 'var(--color-pres)' },
+      'gov': { label: 'Правительство', color: 'var(--color-gov)' },
+      'duma': { label: 'Государственная Дума', color: 'var(--color-duma)' },
+      'sf': { label: 'Совет Федерации', color: 'var(--color-sf)' }
+    };
+
+    // Старт
+    document.getElementById('btn-start').addEventListener('click', () => {
+      try {
+        const docEl = document.documentElement;
+        let fs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
+        if (fs && typeof fs.call === 'function') {
+          fs.call(docEl).catch(e => console.warn('Fullscreen API:', e));
+        }
+      } catch(e) {}
+
+      splash.classList.add('hidden');
+      setTimeout(() => {
+        splash.style.display = 'none';
+        app.classList.add('visible');
+        createNextCard();
+      }, 500);
+    });
+
+    // Переключение темы
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const html = document.documentElement;
+      const isLight = html.getAttribute('data-theme') === 'light';
+      html.setAttribute('data-theme', isLight ? 'dark' : 'light');
+      document.getElementById('theme-icon').innerHTML = `<use href="#icon-${isLight ? 'sun' : 'moon'}"></use>`;
+    });
+
+    // Идеальное масштабирование текста
+    function fitText(element, text) {
+      measurer.textContent = text;
+      let fontSize = window.innerWidth > 768 ? 22 : 18;
+      measurer.style.fontSize = fontSize + 'px';
+      
+      const maxH = window.innerWidth > 768 ? 400 : 320; // Высота минус паддинги
+      
+      while (measurer.scrollHeight > maxH && fontSize > 12) {
+        fontSize -= 0.5;
+        measurer.style.fontSize = fontSize + 'px';
+      }
+      
+      element.style.fontSize = fontSize + 'px';
+      element.textContent = text;
+    }
+
+    function createNextCard() {
+      if (activeCard) {
+        activeCard.remove();
+      }
+
+      progressText.textContent = `Осталось: ${deck.length}`;
+
+      if (deck.length === 0) {
+        endScreen.classList.add('visible');
+        return;
+      }
+
+      const currentData = deck[0];
+      
+      const el = document.createElement('div');
+      el.className = 'card';
+      
+      const textEl = document.createElement('div');
+      textEl.className = 'card-text-content';
+      
+      const overlay = document.createElement('div');
+      overlay.className = 'card-overlay';
+      
+      el.appendChild(textEl);
+      el.appendChild(overlay);
+      board.appendChild(el);
+      
+      fitText(textEl, currentData.text);
+      
+      activeCard = el;
+      activeCard.dataset.answer = currentData.answer;
+      activeCard.overlay = overlay;
+      
+      initDrag(activeCard);
+    }
+
+    function initDrag(card) {
+      card.addEventListener('mousedown', dragStart);
+      card.addEventListener('touchstart', dragStart, { passive: false });
+    }
+
+    function dragStart(e) {
+      if (e.type === 'touchstart') e.preventDefault(); // Блок скролла внутри
+      isDragging = true;
+      startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+      startY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+      activeCard.style.transition = 'none';
+      
+      document.addEventListener('mousemove', dragMove);
+      document.addEventListener('touchmove', dragMove, { passive: false });
+      document.addEventListener('mouseup', dragEnd);
+      document.addEventListener('touchend', dragEnd);
+    }
+
+    function dragMove(e) {
+      if (!isDragging) return;
+      currentX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+      currentY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+      
+      const dx = currentX - startX;
+      const dy = currentY - startY;
+      
+      // Поворот карточки зависит от оси X
+      const rotate = dx * 0.05;
+      activeCard.style.transform = `translate(${dx}px, ${dy}px) rotate(${rotate}deg)`;
+      
+      // Определение текущего направления
+      let targetKey = '';
+      if (Math.abs(dx) > Math.abs(dy)) {
+        targetKey = dx > 0 ? 'sf' : 'duma'; // Вправо / Влево
+      } else {
+        targetKey = dy > 0 ? 'gov' : 'pres'; // Вниз / Вверх
+      }
+
+      // Порог для отображения оверлея
+      if (Math.abs(dx) > 40 || Math.abs(dy) > 40) {
+        activeCard.overlay.style.opacity = 0.9;
+        activeCard.overlay.textContent = targets[targetKey].label;
+        activeCard.overlay.style.backgroundColor = targets[targetKey].color;
+      } else {
+        activeCard.overlay.style.opacity = 0;
+      }
+    }
+
+    function dragEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      
+      document.removeEventListener('mousemove', dragMove);
+      document.removeEventListener('touchmove', dragMove);
+      document.removeEventListener('mouseup', dragEnd);
+      document.removeEventListener('touchend', dragEnd);
+
+      const dx = currentX - startX;
+      const dy = currentY - startY;
+      const threshold = 70; // Пикселей для подтверждения свайпа
+      
+      let userChoice = null;
+      
+      if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
+        if (Math.abs(dx) > Math.abs(dy)) {
+          userChoice = dx > 0 ? 'sf' : 'duma';
+        } else {
+          userChoice = dy > 0 ? 'gov' : 'pres';
+        }
+      }
+
+      if (userChoice) {
+        checkAnswer(userChoice, dx, dy);
+      } else {
+        // Возврат в центр если свайп был слабый
+        activeCard.style.transition = 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+        activeCard.style.transform = 'translate(0, 0) rotate(0)';
+        activeCard.overlay.style.opacity = 0;
+      }
+    }
+
+    function checkAnswer(choice, dx, dy) {
+      const correctAnswer = activeCard.dataset.answer;
+      
+      if (choice === correctAnswer) {
+        // ПРАВИЛЬНО
+        activeCard.classList.add('success');
+        activeCard.overlay.textContent = 'ВЕРНО';
+        activeCard.overlay.style.backgroundColor = 'transparent';
+        
+        const offX = dx * 5;
+        const offY = dy * 5;
+        activeCard.style.transition = 'transform 0.4s ease-out, opacity 0.3s';
+        activeCard.style.transform = `translate(${offX}px, ${offY}px) rotate(${dx * 0.1}deg)`;
+        activeCard.style.opacity = 0;
+        
+        deck.shift(); // Удаляем выученное
+        
+        setTimeout(() => {
+          createNextCard();
+        }, 300);
+
+      } else {
+        // ОШИБКА
+        activeCard.classList.add('error');
+        activeCard.overlay.textContent = 'ОШИБКА';
+        activeCard.overlay.style.backgroundColor = 'transparent';
+        
+        activeCard.style.transition = 'transform 0.3s';
+        activeCard.style.transform = 'translate(0, 0) rotate(0)';
+        activeCard.classList.add('shake-anim');
+        
+        // Перемещаем карточку в конец колоды
+        const failedCard = deck.shift();
+        deck.push(failedCard);
+        
+        setTimeout(() => {
+          activeCard.classList.remove('error', 'shake-anim');
+          activeCard.overlay.style.opacity = 0;
+          progressText.textContent = `Осталось: ${deck.length} (Перемешано)`;
+        }, 600);
+      }
+    }
+  </script>
+</body>
+</html>
